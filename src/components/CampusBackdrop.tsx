@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { CAMPUS_CENTER } from '../game/campus';
 import { bearingDegrees } from '../game/geo';
-import { GOOGLE_MAPS_API_KEY, loadStreetView } from '../maps/googleMaps';
+import { GOOGLE_MAPS_API_KEY, loadStreetView, onGoogleAuthFailure } from '../maps/googleMaps';
 
 /** Inside the Main Quad, looking at the face of Memorial Church. */
 const QUAD = { lat: 37.42745, lng: -122.17025 };
@@ -22,6 +22,9 @@ const headingOffset = () => (window.matchMedia('(max-width: 720px)').matches ? 0
 export function CampusBackdrop() {
   const panoRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'street' | 'map'>(GOOGLE_MAPS_API_KEY ? 'street' : 'map');
+
+  // A rejected key still draws Google's grey error panel; show the map instead.
+  useEffect(() => onGoogleAuthFailure(() => setMode('map')), []);
 
   useEffect(() => {
     if (mode !== 'street' || !panoRef.current) return;

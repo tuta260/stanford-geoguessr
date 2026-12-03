@@ -137,6 +137,13 @@ export function App() {
         />
       );
     case 'summary':
-      return <GameSummary results={results} onPlayAgain={startGame} onHome={() => setPhase({ kind: 'home' })} />;
+      return (
+        <GameSummary
+          results={results}
+          settings={settings}
+          onPlayAgain={startGame}
+          onHome={() => setPhase({ kind: 'home' })}
+        />
+      );
   }
 }

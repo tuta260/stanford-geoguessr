@@ -1,17 +1,21 @@
+import { useMemo } from 'react';
+import { SaveGameStatus } from '../account/SaveGameStatus';
 import { ResultMap } from '../components/ResultMap';
 import { useCountUp } from '../components/useCountUp';
 import { formatDistance } from '../game/geo';
 import { MAX_ROUND_SCORE } from '../game/scoring';
-import type { RoundResult } from '../game/types';
+import type { GameSettings, RoundResult } from '../game/types';
 import { ScoreBar } from './RoundSummary';
 
 interface Props {
   results: RoundResult[];
+  settings: GameSettings;
   onPlayAgain(): void;
   onHome(): void;
 }
 
-export function GameSummary({ results, onPlayAgain, onHome }: Props) {
+export function GameSummary({ results, settings, onPlayAgain, onHome }: Props) {
+  const game = useMemo(() => ({ settings, results }), [settings, results]);
   const total = results.reduce((sum, r) => sum + r.score, 0);
   const max = results.length * MAX_ROUND_SCORE;
   const shown = useCountUp(total, 1200);
@@ -22,6 +26,7 @@ export function GameSummary({ results, onPlayAgain, onHome }: Props) {
       <div className="results-card results-card-wide">
         <div className="results-head">
           <span className="eyebrow">Final score</span>
+          <SaveGameStatus game={game} />
         </div>
         <p className="big-score">
           {shown.toLocaleString()}
