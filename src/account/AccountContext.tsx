@@ -26,6 +26,10 @@ interface AccountState {
   user: AccountUser | null;
   profile: Profile | null;
   error: string | null;
+  /** The sign-up popup (Google, then dorm). It also opens on its own while a dorm is owed. */
+  dialogOpen: boolean;
+  openAccountDialog(): void;
+  closeAccountDialog(): void;
   signIn(): Promise<void>;
   signOut(): Promise<void>;
   saveDorm(dorm: string): Promise<void>;
@@ -66,6 +70,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AccountUser | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const userRef = useRef<AccountUser | null>(null);
 
   /** Works out where a signed-in user stands: finished sign-up, or still owes a dorm. */
@@ -147,9 +152,33 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     return (await loadClient()).recentGames(u.uid);
   }, []);
 
+  // Done once the account exists.
+  useEffect(() => {
+    if (status === 'signedIn') setDialogOpen(false);
+  }, [status]);
+
+  const openAccountDialog = useCallback(() => {
+    setError(null);
+    setDialogOpen(true);
+  }, []);
+  const closeAccountDialog = useCallback(() => setDialogOpen(false), []);
+
   const value = useMemo<AccountState>(
-    () => ({ status, user, profile, error, signIn, signOut, saveDorm, recordGame, recentGames }),
-    [status, user, profile, error, signIn, signOut, saveDorm, recordGame, recentGames],
+    () => ({
+      status,
+      user,
+      profile,
+      error,
+      dialogOpen,
+      openAccountDialog,
+      closeAccountDialog,
+      signIn,
+      signOut,
+      saveDorm,
+      recordGame,
+      recentGames,
+    }),
+    [status, user, profile, error, dialogOpen, openAccountDialog, closeAccountDialog, signIn, signOut, saveDorm, recordGame, recentGames],
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;

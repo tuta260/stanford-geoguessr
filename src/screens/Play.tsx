@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Compass } from '../components/Compass';
+import { dialogIsOpen } from '../components/keys';
 import { GuessMap } from '../components/GuessMap';
 import { Panorama, type PanoramaHandle } from '../components/Panorama';
 import type { LatLng } from '../game/geo';
@@ -52,7 +53,7 @@ export function Play({ lib, location, settings, round, totalScore, onGuess, onQu
   // Space or Enter makes the guess once a pin is down.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && guessRef.current) {
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && guessRef.current && !dialogIsOpen()) {
         e.preventDefault();
         submit(guessRef.current);
       }

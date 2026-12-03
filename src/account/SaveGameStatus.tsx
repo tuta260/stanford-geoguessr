@@ -7,7 +7,7 @@ import type { FinishedGame } from './types';
  * sign in. Signing in after the game ends still saves it.
  */
 export function SaveGameStatus({ game }: { game: FinishedGame }) {
-  const { status, error, signIn, recordGame } = useAccount();
+  const { status, openAccountDialog, recordGame } = useAccount();
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const savedFor = useRef<FinishedGame | null>(null);
 
@@ -31,8 +31,7 @@ export function SaveGameStatus({ game }: { game: FinishedGame }) {
   if (status === 'signedOut') {
     return (
       <span className="save-status">
-        {error && <span className="save-error">{error}</span>}
-        <button className="text-button save-signin" onClick={signIn}>
+        <button className="text-button save-signin" onClick={openAccountDialog}>
           Sign in to save
         </button>
       </span>

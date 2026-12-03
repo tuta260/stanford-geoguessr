@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ACCOUNTS_ENABLED, useAccount } from './account/AccountContext';
 import { distanceMeters, type LatLng } from './game/geo';
 import { scoreForDistance } from './game/scoring';
 import { DEFAULT_SETTINGS, type GameSettings, type Location, type RoundResult } from './game/types';
@@ -27,9 +28,12 @@ function loadSettings(): GameSettings {
   }
 }
 
+const HAS_KEY = Boolean(GOOGLE_MAPS_API_KEY);
+
 export function App() {
   const [settings, setSettings] = useState<GameSettings>(loadSettings);
-  const [phase, setPhase] = useState<Phase>({ kind: 'home' });
+  // Opening the site drops you straight into round 1; the home screen is for after.
+  const [phase, setPhase] = useState<Phase>({ kind: HAS_KEY ? 'loading' : 'home' });
   const [results, setResults] = useState<RoundResult[]>([]);
   const [lib, setLib] = useState<StreetViewLib | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +76,17 @@ export function App() {
     [lib],
   );
 
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!HAS_KEY || autoStarted.current) return;
+    autoStarted.current = true;
+    void startRound([]);
+  }, [startRound]);
+
+  // Guests get one round. To play more they create an account (when accounts are set up).
+  const account = useAccount();
+  const needsAccount = ACCOUNTS_ENABLED && account.status !== 'signedIn';
+
   const startGame = () => {
     setError(null);
     setResults([]);
@@ -99,7 +114,7 @@ export function App() {
           settings={settings}
           onSettingsChange={setSettings}
           onStart={startGame}
-          hasKey={Boolean(GOOGLE_MAPS_API_KEY)}
+          hasKey={HAS_KEY}
           error={error}
         />
       );
@@ -133,6 +148,8 @@ export function App() {
           round={results.length}
           totalRounds={settings.rounds}
           totalScore={totalScore}
+          locked={needsAccount && results.length < settings.rounds}
+          onCreateAccount={account.openAccountDialog}
           onNext={nextRound}
         />
       );
