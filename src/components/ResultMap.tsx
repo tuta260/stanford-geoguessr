@@ -15,7 +15,7 @@ export function ResultMap({ results, numbered = false }: Props) {
 
   useEffect(() => {
     if (!elRef.current) return;
-    const map = createCampusMap(elRef.current);
+    const map = createCampusMap(elRef.current, { fenced: false });
     const bounds = L.latLngBounds([]);
 
     results.forEach((r, i) => {
@@ -34,7 +34,14 @@ export function ResultMap({ results, numbered = false }: Props) {
     const frame = requestAnimationFrame(() => {
       map.invalidateSize();
       if (bounds.isValid()) {
-        map.fitBounds(bounds.pad(0.35), { maxZoom: 18 });
+        // Keep pins clear of the results card floating over the bottom of the map.
+        const card = elRef.current?.parentElement?.querySelector<HTMLElement>('.results-card');
+        const covered = card ? card.offsetHeight + 30 : 0;
+        map.fitBounds(bounds, {
+          maxZoom: 18,
+          paddingTopLeft: [50, 50],
+          paddingBottomRight: [50, Math.min(covered, map.getSize().y * 0.65) + 30],
+        });
       } else {
         map.fitBounds(campusBounds);
       }

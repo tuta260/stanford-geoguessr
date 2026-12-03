@@ -11,6 +11,7 @@ A location-guessing game set on Stanford's campus. Each round drops you at a ran
   - *Roam*: walk around freely. There's a "Back to start" button if you get lost.
   - *Stay put*: look around and zoom, but no walking.
   - *Snapshot*: no walking, panning, or zooming.
+- **On screen:** a compass at the top shows which way you're facing. The corner map grows when you hover over it; use its buttons to set how big it grows, or pin it open.
 - After each round you see your guess and the real spot on a map. At the end you get a summary of every round.
 
 Keyboard: once your pin is down, **Space** or **Enter** makes the guess. On the results screen, the same keys go to the next round.

@@ -8,15 +8,17 @@ export const campusBounds = L.latLngBounds(
   [CAMPUS_BOUNDS.north, CAMPUS_BOUNDS.east],
 );
 
-/** An OpenStreetMap base map that can't wander far from campus. */
-export function createCampusMap(el: HTMLElement): L.Map {
+/**
+ * An OpenStreetMap base map. The guess map is fenced to campus so you can't
+ * get lost; result maps aren't, so they can pan pins out from under the card.
+ */
+export function createCampusMap(el: HTMLElement, { fenced = true }: { fenced?: boolean } = {}): L.Map {
   const map = L.map(el, {
     zoomControl: true,
     attributionControl: true,
-    minZoom: 14,
+    minZoom: fenced ? 14 : 12,
     maxZoom: 19,
-    maxBounds: campusBounds.pad(0.6),
-    maxBoundsViscosity: 0.8,
+    ...(fenced && { maxBounds: campusBounds.pad(0.6), maxBoundsViscosity: 0.8 }),
   });
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,

@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS, type GameSettings, type Location, type RoundResult } 
 import { findRandomLocation } from './maps/findLocation';
 import { GOOGLE_MAPS_API_KEY, loadStreetView, onGoogleAuthFailure, type StreetViewLib } from './maps/googleMaps';
 import { GameSummary } from './screens/GameSummary';
-import { Home } from './screens/Home';
+import { Home, PinMark } from './screens/Home';
 import { Play } from './screens/Play';
 import { RoundSummary } from './screens/RoundSummary';
 
@@ -106,8 +106,14 @@ export function App() {
     case 'loading':
       return (
         <div className="loading">
-          <div className="spinner" />
-          <p>Dropping you somewhere on campus…</p>
+          <div className="loading-pin">
+            <PinMark className="loading-mark" />
+            <span className="loading-shadow" />
+          </div>
+          <p>
+            {results.length === 0 ? 'Dropping you somewhere on campus' : `Round ${results.length + 1}`}
+            <span className="loading-dots" />
+          </p>
         </div>
       );
     case 'playing':
@@ -129,6 +135,7 @@ export function App() {
           result={results[results.length - 1]}
           round={results.length}
           totalRounds={settings.rounds}
+          totalScore={totalScore}
           onNext={nextRound}
         />
       );

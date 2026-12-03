@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Compass } from '../components/Compass';
 import { GuessMap } from '../components/GuessMap';
 import { Panorama, type PanoramaHandle } from '../components/Panorama';
 import type { LatLng } from '../game/geo';
@@ -17,6 +18,7 @@ interface Props {
 
 export function Play({ lib, location, settings, round, totalScore, onGuess, onQuit }: Props) {
   const [guess, setGuess] = useState<LatLng | null>(null);
+  const [heading, setHeading] = useState(location.heading);
   const panoRef = useRef<PanoramaHandle>(null);
   const submittedRef = useRef(false);
   const guessRef = useRef(guess);
@@ -60,39 +62,58 @@ export function Play({ lib, location, settings, round, totalScore, onGuess, onQu
   }, [submit]);
 
   const lowTime = settings.timeLimit > 0 && secondsLeft <= 10;
+  const timeFraction = settings.timeLimit ? secondsLeft / settings.timeLimit : 1;
 
   return (
     <div className="play">
-      <Panorama ref={panoRef} lib={lib} location={location} moveMode={settings.moveMode} />
+      <Panorama
+        ref={panoRef}
+        lib={lib}
+        location={location}
+        moveMode={settings.moveMode}
+        onHeadingChange={setHeading}
+      />
 
-      <div className="hud">
-        <div className="hud-item">
-          <span className="hud-label">Round</span>
-          <span className="hud-value">
-            {round} / {settings.rounds}
-          </span>
-        </div>
-        <div className="hud-item">
-          <span className="hud-label">Score</span>
-          <span className="hud-value">{totalScore.toLocaleString()}</span>
-        </div>
-        {settings.timeLimit > 0 && (
-          <div className={`hud-item${lowTime ? ' hud-warn' : ''}`}>
-            <span className="hud-label">Time</span>
-            <span className="hud-value">{formatClock(secondsLeft)}</span>
-          </div>
-        )}
-      </div>
-
-      <div className="play-tools">
-        {settings.moveMode === 'roam' && (
-          <button className="btn btn-ghost" onClick={() => panoRef.current?.returnToStart()}>
-            ⟲ Back to start
+      <div className="play-top">
+        <div className="play-actions">
+          <button className="hud-button" onClick={onQuit} title="Leave game">
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+            <span>Leave</span>
           </button>
-        )}
-        <button className="btn btn-ghost" onClick={onQuit}>
-          Quit
-        </button>
+          {settings.moveMode === 'roam' && (
+            <button className="hud-button" onClick={() => panoRef.current?.returnToStart()} title="Back to start">
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M6 21V4M6 4h11l-2 4 2 4H6" />
+              </svg>
+              <span>Back to start</span>
+            </button>
+          )}
+        </div>
+
+        <Compass heading={heading} />
+
+        <div className="stats">
+          <div className="stat">
+            <span className="stat-label">Round</span>
+            <span className="stat-value">
+              {round}
+              <small>/{settings.rounds}</small>
+            </span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Score</span>
+            <span className="stat-value">{totalScore.toLocaleString()}</span>
+          </div>
+          {settings.timeLimit > 0 && (
+            <div className={`stat stat-timer${lowTime ? ' stat-warn' : ''}`}>
+              <span className="stat-label">Time</span>
+              <span className="stat-value">{formatClock(secondsLeft)}</span>
+              <span className="timer-bar" style={{ transform: `scaleX(${timeFraction})` }} />
+            </div>
+          )}
+        </div>
       </div>
 
       <GuessMap guess={guess} onGuessChange={setGuess} onSubmit={() => submit(guess)} />

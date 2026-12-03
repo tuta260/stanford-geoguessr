@@ -1,4 +1,5 @@
 import { ResultMap } from '../components/ResultMap';
+import { useCountUp } from '../components/useCountUp';
 import { formatDistance } from '../game/geo';
 import { MAX_ROUND_SCORE } from '../game/scoring';
 import type { RoundResult } from '../game/types';
@@ -13,42 +14,37 @@ interface Props {
 export function GameSummary({ results, onPlayAgain, onHome }: Props) {
   const total = results.reduce((sum, r) => sum + r.score, 0);
   const max = results.length * MAX_ROUND_SCORE;
+  const shown = useCountUp(total, 1500);
 
   return (
     <div className="results-screen">
       <ResultMap results={results} numbered />
-      <div className="results-panel results-panel-wide">
-        <p className="results-eyebrow">Final score</p>
-        <p className="results-score">
-          {total.toLocaleString()} <span>/ {max.toLocaleString()}</span>
+      <div className="results-card results-card-wide">
+        <div className="results-head">
+          <span className="eyebrow">Game over</span>
+          <span className="eyebrow eyebrow-right">{verdict(total / max)}</span>
+        </div>
+        <p className="big-score">
+          {shown.toLocaleString()}
+          <span> / {max.toLocaleString()}</span>
         </p>
         <ScoreBar score={total} max={max} />
-        <p className="results-detail">{verdict(total / max)}</p>
 
-        <table className="round-table">
-          <thead>
-            <tr>
-              <th>Round</th>
-              <th>Distance</th>
-              <th>Points</th>
-            </tr>
-          </thead>
-          <tbody>
-            {results.map((r, i) => (
-              <tr key={r.location.panoId}>
-                <td>{i + 1}</td>
-                <td>{r.distance === null ? 'No guess' : formatDistance(r.distance)}</td>
-                <td>{r.score.toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ol className="round-chips">
+          {results.map((r, i) => (
+            <li key={r.location.panoId} className="round-chip">
+              <span className="round-chip-num">{i + 1}</span>
+              <span className="round-chip-score">{r.score.toLocaleString()}</span>
+              <span className="round-chip-dist">{r.distance === null ? 'No guess' : formatDistance(r.distance)}</span>
+            </li>
+          ))}
+        </ol>
 
         <div className="results-actions">
-          <button className="btn btn-primary btn-large" onClick={onPlayAgain} autoFocus>
+          <button className="cta" onClick={onPlayAgain} autoFocus>
             Play again
           </button>
-          <button className="btn btn-secondary btn-large" onClick={onHome}>
+          <button className="cta cta-quiet" onClick={onHome}>
             Change settings
           </button>
         </div>
@@ -58,9 +54,9 @@ export function GameSummary({ results, onPlayAgain, onHome }: Props) {
 }
 
 function verdict(fraction: number): string {
-  if (fraction >= 0.9) return 'You could give the campus tour.';
-  if (fraction >= 0.7) return 'You clearly know your way around.';
-  if (fraction >= 0.45) return 'Not bad. You know the main spots.';
-  if (fraction >= 0.2) return 'Time to explore more on a bike ride.';
-  return 'Are you sure you go here?';
+  if (fraction >= 0.9) return 'Campus tour guide';
+  if (fraction >= 0.7) return 'Knows the Farm';
+  if (fraction >= 0.45) return 'Solid sophomore';
+  if (fraction >= 0.2) return 'Still on the bike map';
+  return 'Admitted student weekend';
 }

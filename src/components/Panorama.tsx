@@ -11,11 +11,17 @@ interface Props {
   lib: StreetViewLib;
   location: Location;
   moveMode: MoveMode;
+  onHeadingChange?(heading: number): void;
 }
 
-export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ lib, location, moveMode }, ref) {
+export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama(
+  { lib, location, moveMode, onHeadingChange },
+  ref,
+) {
   const containerRef = useRef<HTMLDivElement>(null);
   const panoRef = useRef<google.maps.StreetViewPanorama | null>(null);
+  const onHeadingRef = useRef(onHeadingChange);
+  onHeadingRef.current = onHeadingChange;
 
   useImperativeHandle(
     ref,
@@ -35,6 +41,7 @@ export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ li
     if (!containerRef.current) return;
     const canMove = moveMode === 'roam';
     const frozen = moveMode === 'frozen';
+    const ControlPosition = google.maps.ControlPosition as typeof google.maps.ControlPosition | undefined;
 
     const pano = new lib.StreetViewPanorama(containerRef.current, {
       pano: location.panoId,
@@ -47,25 +54,33 @@ export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ li
       fullscreenControl: false,
       motionTracking: false,
       motionTrackingControl: false,
+      // Our own compass replaces Google's pan control.
+      panControl: false,
+      zoomControl: !frozen,
+      ...(ControlPosition && { zoomControlOptions: { position: ControlPosition.LEFT_BOTTOM } }),
       // Movement rules for the chosen mode.
       linksControl: canMove,
       clickToGo: canMove,
-      zoomControl: !frozen,
       scrollwheel: !frozen,
       disableDoubleClickZoom: !canMove,
-      panControl: true,
     });
     panoRef.current = pano;
 
+    const listeners = [
+      pano.addListener('pov_changed', () => onHeadingRef.current?.(pano.getPov().heading)),
+    ];
     // In "stay" mode, arrow keys or double-click could still step to a neighbor; snap back.
-    const listener = canMove
-      ? null
-      : pano.addListener('pano_changed', () => {
+    if (!canMove) {
+      listeners.push(
+        pano.addListener('pano_changed', () => {
           if (pano.getPano() !== location.panoId) pano.setPano(location.panoId);
-        });
+        }),
+      );
+    }
+    onHeadingRef.current?.(location.heading);
 
     return () => {
-      listener?.remove();
+      listeners.forEach((l) => l.remove());
       pano.setVisible(false);
       panoRef.current = null;
     };
@@ -74,7 +89,7 @@ export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ li
   return (
     <div className="panorama">
       <div ref={containerRef} className="panorama-canvas" />
-      {/* "Frozen" mode: no panning or zooming either, so block input entirely. */}
+      {/* "Snapshot" mode: no panning or zooming either, so block input entirely. */}
       {moveMode === 'frozen' && <div className="panorama-blocker" aria-hidden />}
     </div>
   );
