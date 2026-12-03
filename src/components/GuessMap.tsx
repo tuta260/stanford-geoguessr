@@ -86,7 +86,7 @@ export function GuessMap({ guess, onGuessChange, onSubmit }: Props) {
           </svg>
         </button>
         <button
-          className={`icon-button${pinnedOpen ? ' active' : ''}`}
+          className="icon-button"
           onClick={() => setPinnedOpen((v) => !v)}
           title={pinnedOpen ? 'Let the map shrink' : 'Keep the map open'}
           aria-label={pinnedOpen ? 'Let the map shrink' : 'Keep the map open'}
@@ -98,13 +98,13 @@ export function GuessMap({ guess, onGuessChange, onSubmit }: Props) {
         </button>
       </div>
       <div ref={elRef} className="guess-map" />
-      <button className="guess-button" disabled={!guess} onClick={onSubmit}>
+      <button className="btn btn-primary guess-button" disabled={!guess} onClick={onSubmit}>
         {guess ? (
           <>
             Guess <kbd>Space</kbd>
           </>
         ) : (
-          'Place your pin on the map'
+          'Place a pin'
         )}
       </button>
     </div>

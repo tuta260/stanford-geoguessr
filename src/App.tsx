@@ -105,15 +105,12 @@ export function App() {
       );
     case 'loading':
       return (
-        <div className="loading">
-          <div className="loading-pin">
-            <PinMark className="loading-mark" />
-            <span className="loading-shadow" />
-          </div>
-          <p>
-            {results.length === 0 ? 'Dropping you somewhere on campus' : `Round ${results.length + 1}`}
-            <span className="loading-dots" />
+        <div className="loading" role="status">
+          <PinMark className="loading-mark" />
+          <p className="loading-title">
+            Round {results.length + 1}/{settings.rounds}
           </p>
+          <span className="spinner" aria-hidden />
         </div>
       );
     case 'playing':

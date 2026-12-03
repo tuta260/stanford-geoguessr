@@ -14,15 +14,14 @@ interface Props {
 export function GameSummary({ results, onPlayAgain, onHome }: Props) {
   const total = results.reduce((sum, r) => sum + r.score, 0);
   const max = results.length * MAX_ROUND_SCORE;
-  const shown = useCountUp(total, 1500);
+  const shown = useCountUp(total, 1200);
 
   return (
     <div className="results-screen">
       <ResultMap results={results} numbered />
       <div className="results-card results-card-wide">
         <div className="results-head">
-          <span className="eyebrow">Game over</span>
-          <span className="eyebrow eyebrow-right">{verdict(total / max)}</span>
+          <span className="eyebrow">Final score</span>
         </div>
         <p className="big-score">
           {shown.toLocaleString()}
@@ -41,11 +40,11 @@ export function GameSummary({ results, onPlayAgain, onHome }: Props) {
         </ol>
 
         <div className="results-actions">
-          <button className="cta" onClick={onPlayAgain} autoFocus>
+          <button className="btn btn-primary btn-wide" onClick={onPlayAgain} autoFocus>
             Play again
           </button>
-          <button className="cta cta-quiet" onClick={onHome}>
-            Change settings
+          <button className="btn btn-quiet btn-wide" onClick={onHome}>
+            Home
           </button>
         </div>
       </div>
@@ -53,10 +52,3 @@ export function GameSummary({ results, onPlayAgain, onHome }: Props) {
   );
 }
 
-function verdict(fraction: number): string {
-  if (fraction >= 0.9) return 'Campus tour guide';
-  if (fraction >= 0.7) return 'Knows the Farm';
-  if (fraction >= 0.45) return 'Solid sophomore';
-  if (fraction >= 0.2) return 'Still on the bike map';
-  return 'Admitted student weekend';
-}

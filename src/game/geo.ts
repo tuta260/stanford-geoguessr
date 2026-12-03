@@ -34,3 +34,13 @@ export function pointInPolygon(p: LatLng, ring: ReadonlyArray<readonly [number, 
   }
   return inside;
 }
+
+/** Compass bearing from a to b in degrees (0 = north, 90 = east). */
+export function bearingDegrees(a: LatLng, b: LatLng): number {
+  const φ1 = toRad(a.lat);
+  const φ2 = toRad(b.lat);
+  const Δλ = toRad(b.lng - a.lng);
+  const y = Math.sin(Δλ) * Math.cos(φ2);
+  const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
