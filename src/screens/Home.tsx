@@ -1,5 +1,4 @@
 import { useState, type CSSProperties } from 'react';
-import { AccountMenu } from '../account/AccountMenu';
 import { CampusBackdrop } from '../components/CampusBackdrop';
 import type { GameSettings, MoveMode } from '../game/types';
 
@@ -39,7 +38,6 @@ export function Home({ settings, onSettingsChange, onStart, hasKey, error }: Pro
   return (
     <main className="home">
       <CampusBackdrop />
-      <AccountMenu />
 
       <div className="home-content">
         <h1 className="home-title" aria-label="Lost on the Farm">

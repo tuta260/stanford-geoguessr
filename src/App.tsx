@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ACCOUNTS_ENABLED, useAccount } from './account/AccountContext';
 import { distanceMeters, type LatLng } from './game/geo';
 import { scoreForDistance } from './game/scoring';
 import { DEFAULT_SETTINGS, type GameSettings, type Location, type RoundResult } from './game/types';
@@ -83,10 +82,6 @@ export function App() {
     void startRound([]);
   }, [startRound]);
 
-  // Guests get one round. To play more they create an account (when accounts are set up).
-  const account = useAccount();
-  const needsAccount = ACCOUNTS_ENABLED && account.status !== 'signedIn';
-
   const startGame = () => {
     setError(null);
     setResults([]);
@@ -148,19 +143,10 @@ export function App() {
           round={results.length}
           totalRounds={settings.rounds}
           totalScore={totalScore}
-          locked={needsAccount && results.length < settings.rounds}
-          onCreateAccount={account.openAccountDialog}
           onNext={nextRound}
         />
       );
     case 'summary':
-      return (
-        <GameSummary
-          results={results}
-          settings={settings}
-          onPlayAgain={startGame}
-          onHome={() => setPhase({ kind: 'home' })}
-        />
-      );
+      return <GameSummary results={results} onPlayAgain={startGame} onHome={() => setPhase({ kind: 'home' })} />;
   }
 }
