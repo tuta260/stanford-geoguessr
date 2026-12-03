@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceMeters, formatDistance, pointInPolygon } from './geo';
+import { bearingDegrees, distanceMeters, formatDistance, pointInPolygon } from './geo';
 import { CAMPUS_CENTER, isOnCampus, randomCampusPoint } from './campus';
 import { MAX_ROUND_SCORE, scoreForDistance } from './scoring';
 
@@ -13,6 +13,16 @@ describe('distanceMeters', () => {
     const memChu = { lat: 37.42679, lng: -122.17033 };
     expect(distanceMeters(hoover, memChu)).toBeGreaterThan(300);
     expect(distanceMeters(hoover, memChu)).toBeLessThan(380);
+  });
+});
+
+describe('bearingDegrees', () => {
+  it('points the four compass directions', () => {
+    const o = { lat: 37.4, lng: -122.2 };
+    expect(bearingDegrees(o, { lat: 37.5, lng: -122.2 })).toBeCloseTo(0, 0);
+    expect(bearingDegrees(o, { lat: 37.4, lng: -122.1 })).toBeCloseTo(90, 0);
+    expect(bearingDegrees(o, { lat: 37.3, lng: -122.2 })).toBeCloseTo(180, 0);
+    expect(bearingDegrees(o, { lat: 37.4, lng: -122.3 })).toBeCloseTo(270, 0);
   });
 });
 

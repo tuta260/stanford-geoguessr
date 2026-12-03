@@ -39,7 +39,7 @@ export function guessIcon(label?: string): L.DivIcon {
 
 export const actualIcon = L.divIcon({
   className: 'pin pin-actual',
-  html: '<span>★</span>',
+  html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4h10l-2.5 4L17 12H7"/></svg>',
   iconSize: [30, 30],
   iconAnchor: [15, 15],
 });

@@ -35,7 +35,7 @@ export function RoundSummary({ result, round, totalRounds, totalScore, onNext }:
       <div className="results-card">
         <div className="results-head">
           <span className="eyebrow">
-            Round {round} of {totalRounds}
+            Round {round}/{totalRounds}
           </span>
           <span className="eyebrow eyebrow-right">Total {totalScore.toLocaleString()}</span>
         </div>
@@ -45,17 +45,10 @@ export function RoundSummary({ result, round, totalRounds, totalScore, onNext }:
         </p>
         <ScoreBar score={result.score} max={MAX_ROUND_SCORE} />
         <p className="results-detail">
-          {result.distance === null ? (
-            'Time ran out before you placed a pin.'
-          ) : (
-            <>
-              Your pin was <strong>{formatDistance(result.distance)}</strong> from the spot.{' '}
-              {praise(result.distance)}
-            </>
-          )}
+          {result.distance === null ? 'No pin placed' : <><strong>{formatDistance(result.distance)}</strong> away</>}
         </p>
-        <button className="cta" onClick={onNext} autoFocus>
-          {isLast ? 'See final results' : 'Next round'} <kbd>Space</kbd>
+        <button className="btn btn-primary btn-wide" onClick={onNext} autoFocus>
+          {isLast ? 'Results' : 'Next round'} <kbd>Space</kbd>
         </button>
       </div>
     </div>
@@ -68,13 +61,4 @@ export function ScoreBar({ score, max }: { score: number; max: number }) {
       <div className="score-bar-fill" style={{ width: `${(score / max) * 100}%` }} />
     </div>
   );
-}
-
-function praise(meters: number): string {
-  if (meters <= 15) return 'Basically perfect.';
-  if (meters <= 75) return 'Right on top of it.';
-  if (meters <= 200) return 'Very close.';
-  if (meters <= 500) return 'Right area.';
-  if (meters <= 1000) return 'Other side of the quad, maybe.';
-  return 'Not even close!';
 }

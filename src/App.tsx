@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { distanceMeters, type LatLng } from './game/geo';
 import { scoreForDistance } from './game/scoring';
 import { DEFAULT_SETTINGS, type GameSettings, type Location, type RoundResult } from './game/types';
@@ -27,9 +27,12 @@ function loadSettings(): GameSettings {
   }
 }
 
+const HAS_KEY = Boolean(GOOGLE_MAPS_API_KEY);
+
 export function App() {
   const [settings, setSettings] = useState<GameSettings>(loadSettings);
-  const [phase, setPhase] = useState<Phase>({ kind: 'home' });
+  // Opening the site drops you straight into round 1; the home screen is for after.
+  const [phase, setPhase] = useState<Phase>({ kind: HAS_KEY ? 'loading' : 'home' });
   const [results, setResults] = useState<RoundResult[]>([]);
   const [lib, setLib] = useState<StreetViewLib | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +75,13 @@ export function App() {
     [lib],
   );
 
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!HAS_KEY || autoStarted.current) return;
+    autoStarted.current = true;
+    void startRound([]);
+  }, [startRound]);
+
   const startGame = () => {
     setError(null);
     setResults([]);
@@ -99,21 +109,18 @@ export function App() {
           settings={settings}
           onSettingsChange={setSettings}
           onStart={startGame}
-          hasKey={Boolean(GOOGLE_MAPS_API_KEY)}
+          hasKey={HAS_KEY}
           error={error}
         />
       );
     case 'loading':
       return (
-        <div className="loading">
-          <div className="loading-pin">
-            <PinMark className="loading-mark" />
-            <span className="loading-shadow" />
-          </div>
-          <p>
-            {results.length === 0 ? 'Dropping you somewhere on campus' : `Round ${results.length + 1}`}
-            <span className="loading-dots" />
+        <div className="loading" role="status">
+          <PinMark className="loading-mark" />
+          <p className="loading-title">
+            Round {results.length + 1}/{settings.rounds}
           </p>
+          <span className="spinner" aria-hidden />
         </div>
       );
     case 'playing':

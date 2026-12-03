@@ -4,13 +4,15 @@ A location-guessing game set on Stanford's campus. Each round drops you at a ran
 
 ## How a game works
 
+Opening the site starts round 1 right away, at a random spot. *Leave game* (top left) or *Home* (after the last round) takes you to the home screen, where you can change settings and start a new game.
+
 - **5 rounds** by default (3 or 10 can be picked). Each round is a random outdoor Street View spot inside the Campus Drive loop or the athletics area (stadium, Maples, Sunken Diamond).
 - **Up to 5,000 points a round.** Points drop off with distance: within 10 m is a perfect 5,000, 100 m is about 3,700, 300 m is about 1,900, and 1 km is about 180.
 - **Time limit** (optional): none, 30 s, 1 min, or 2 min. When time runs out, whatever pin you have down counts.
-- **Movement modes**
-  - *Roam*: walk around freely. There's a "Back to start" button if you get lost.
-  - *Stay put*: look around and zoom, but no walking.
-  - *Snapshot*: no walking, panning, or zooming.
+- **Movement** (under *Settings*)
+  - *Move*: walk around freely. *Return to start* takes you back if you get lost.
+  - *No move*: look around and zoom, but no walking.
+  - *Fixed view*: no walking, panning, or zooming.
 - **On screen:** a compass at the top shows which way you're facing. The corner map grows when you hover over it; use its buttons to set how big it grows, or pin it open.
 - After each round you see your guess and the real spot on a map. At the end you get a summary of every round.
 

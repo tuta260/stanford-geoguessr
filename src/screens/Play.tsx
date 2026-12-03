@@ -80,14 +80,14 @@ export function Play({ lib, location, settings, round, totalScore, onGuess, onQu
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M15 6l-6 6 6 6" />
             </svg>
-            <span>Leave</span>
+            <span>Leave game</span>
           </button>
           {settings.moveMode === 'roam' && (
-            <button className="hud-button" onClick={() => panoRef.current?.returnToStart()} title="Back to start">
+            <button className="hud-button" onClick={() => panoRef.current?.returnToStart()} title="Return to start">
               <svg viewBox="0 0 24 24" aria-hidden>
                 <path d="M6 21V4M6 4h11l-2 4 2 4H6" />
               </svg>
-              <span>Back to start</span>
+              <span>Return to start</span>
             </button>
           )}
         </div>

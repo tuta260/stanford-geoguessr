@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { CampusBackdrop } from '../components/CampusBackdrop';
 import type { GameSettings, MoveMode } from '../game/types';
 
@@ -11,20 +11,25 @@ interface Props {
 }
 
 const ROUND_OPTIONS = [3, 5, 10];
+/** Stagger index for the entrance fade. */
+const step = (i: number) => ({ '--i': i }) as CSSProperties;
 const TIME_OPTIONS: { value: number; label: string }[] = [
-  { value: 0, label: 'Off' },
-  { value: 30, label: '30s' },
-  { value: 60, label: '1m' },
-  { value: 120, label: '2m' },
+  { value: 0, label: 'None' },
+  { value: 30, label: '30 sec' },
+  { value: 60, label: '1 min' },
+  { value: 120, label: '2 min' },
 ];
-const MOVE_OPTIONS: { value: MoveMode; label: string; hint: string }[] = [
-  { value: 'roam', label: 'Roam', hint: 'Walk around freely' },
-  { value: 'stay', label: 'Stay put', hint: 'Look around, no walking' },
-  { value: 'frozen', label: 'Snapshot', hint: 'One frozen view' },
+const MOVE_OPTIONS: { value: MoveMode; label: string }[] = [
+  { value: 'roam', label: 'Move' },
+  { value: 'stay', label: 'No move' },
+  { value: 'frozen', label: 'Fixed view' },
 ];
 
-const moveLabel = (m: MoveMode) => MOVE_OPTIONS.find((o) => o.value === m)?.label ?? m;
-const timeLabel = (t: number) => (t ? `${TIME_OPTIONS.find((o) => o.value === t)?.label} per round` : 'No timer');
+function summary(s: GameSettings): string {
+  const time = s.timeLimit ? `${TIME_OPTIONS.find((o) => o.value === s.timeLimit)?.label} timer` : 'No timer';
+  const move = MOVE_OPTIONS.find((o) => o.value === s.moveMode)?.label;
+  return `${time} · ${move}`;
+}
 
 export function Home({ settings, onSettingsChange, onStart, hasKey, error }: Props) {
   const [customizing, setCustomizing] = useState(false);
@@ -35,52 +40,56 @@ export function Home({ settings, onSettingsChange, onStart, hasKey, error }: Pro
       <CampusBackdrop />
 
       <div className="home-content">
-        <div className="home-hero">
-          <PinMark className="home-mark" />
-          <p className="home-kicker">A Stanford campus location game</p>
-          <h1 className="home-title">
-            Lost on
-            <br />
-            the Farm
-          </h1>
-          <p className="home-sub">
-            You get dropped somewhere on campus. Look around, then drop a pin where you think you are.
-          </p>
-        </div>
+        <h1 className="home-title" aria-label="Lost on the Farm">
+          <span className="line" aria-hidden>
+            <span className="line-inner">Lost on</span>
+          </span>
+          <span className="line" aria-hidden>
+            <span className="line-inner">the Farm</span>
+          </span>
+        </h1>
+        <p className="home-sub enter-fade" style={step(0)}>
+          Guess where you are on Stanford's campus.
+        </p>
 
         {!hasKey && (
-          <div className="notice">
-            <strong>One setup step left.</strong> Copy <code>.env.example</code> to <code>.env.local</code>, add your
-            Google Maps key after <code>VITE_GOOGLE_MAPS_API_KEY=</code>, and restart <code>npm run dev</code>.
-          </div>
+          <p className="notice enter-fade" style={step(1)}>
+            Add <code>VITE_GOOGLE_MAPS_API_KEY</code> to <code>.env.local</code> and restart the dev server.
+          </p>
         )}
-        {error && <div className="notice notice-error">{error}</div>}
+        {error && (
+          <p className="notice notice-error" role="alert">
+            {error}
+          </p>
+        )}
 
-        <button className="play-button" disabled={!hasKey} onClick={onStart} autoFocus>
-          <span>Play</span>
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
-          </svg>
-        </button>
+        <div className="home-actions enter-fade" style={step(1)}>
+          <button className="btn btn-primary btn-xl" disabled={!hasKey} onClick={onStart} autoFocus>
+            Play {settings.rounds} rounds
+          </button>
+        </div>
 
-        <div className="mode-line">
-          <span className="chip">{settings.rounds} rounds</span>
-          <span className="chip">{timeLabel(settings.timeLimit)}</span>
-          <span className="chip">{moveLabel(settings.moveMode)}</span>
-          <button className="link-button" onClick={() => setCustomizing((v) => !v)} aria-expanded={customizing}>
-            {customizing ? 'Done' : 'Customize'}
+        <div className="home-settings enter-fade" style={step(2)}>
+          <span className="home-summary">{summary(settings)}</span>
+          <button
+            className="text-button"
+            onClick={() => setCustomizing((v) => !v)}
+            aria-expanded={customizing}
+            aria-controls="settings-panel"
+          >
+            {customizing ? 'Done' : 'Settings'}
           </button>
         </div>
 
         {customizing && (
-          <div className="settings-card">
+          <div className="settings-panel" id="settings-panel">
             <fieldset className="setting">
               <legend>Rounds</legend>
               <div className="segmented">
                 {ROUND_OPTIONS.map((n) => (
                   <button
                     key={n}
-                    className={settings.rounds === n ? 'active' : ''}
+                    aria-pressed={settings.rounds === n}
                     onClick={() => set({ rounds: n })}
                   >
                     {n}
@@ -95,7 +104,7 @@ export function Home({ settings, onSettingsChange, onStart, hasKey, error }: Pro
                 {TIME_OPTIONS.map((t) => (
                   <button
                     key={t.value}
-                    className={settings.timeLimit === t.value ? 'active' : ''}
+                    aria-pressed={settings.timeLimit === t.value}
                     onClick={() => set({ timeLimit: t.value })}
                   >
                     {t.label}
@@ -106,23 +115,20 @@ export function Home({ settings, onSettingsChange, onStart, hasKey, error }: Pro
 
             <fieldset className="setting">
               <legend>Movement</legend>
-              <div className="segmented segmented-tall">
+              <div className="segmented">
                 {MOVE_OPTIONS.map((m) => (
                   <button
                     key={m.value}
-                    className={settings.moveMode === m.value ? 'active' : ''}
+                    aria-pressed={settings.moveMode === m.value}
                     onClick={() => set({ moveMode: m.value })}
                   >
-                    <span>{m.label}</span>
-                    <small>{m.hint}</small>
+                    {m.label}
                   </button>
                 ))}
               </div>
             </fieldset>
           </div>
         )}
-
-        <p className="home-foot">Up to 5,000 points a round · the closer the pin, the more you score</p>
       </div>
     </main>
   );
